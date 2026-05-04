@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartografía Social — Violencias en el Campus</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --surface: #fffdf7;
+    --border: #d4c9b0;
+    --text: #2a2318;
+    --muted: #7a6e5f;
+    --accent: #8b3a3a;
+    --accent2: #3a6b8b;
+    --accent3: #3a8b5c;
+    --yellow: #e8c84a;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(42,35,24,0.10);
+
+    /* marker colors */
+    --fisica: #c0392b;
+    --sexual: #8e44ad;
+    --psicologica: #e67e22;
+    --economica: #2980b9;
+    --segura: #27ae60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(42,35,24,0.07);
+  }
+  .logo-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+  }
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  header p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  .step-bar {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .step-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .step-dot.active { background: var(--accent); }
+  .step-dot.done { background: var(--accent3); }
+
+  /* ── SECTIONS ── */
+  .section {
+    display: none;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    animation: fadeUp 0.4s ease;
+  }
+  .section.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    line-height: 1.2;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 1.8rem;
+    line-height: 1.6;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    margin-bottom: 1.2rem;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    color: var(--accent);
+  }
+  .card p { font-size: 0.9rem; line-height: 1.7; color: var(--text); }
+
+  /* ── CONSENT ── */
+  .consent-list { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1.5rem; }
+  .consent-list li {
+    display: flex; align-items: flex-start; gap: 0.7rem;
+    font-size: 0.9rem; line-height: 1.6;
+  }
+  .consent-list li::before {
+    content: '→';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .checkbox-wrap {
+    display: flex; align-items: center; gap: 0.8rem;
+    background: #fff8ee;
+    border: 1.5px solid var(--yellow);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .checkbox-wrap input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+  /* ── FORM FIELDS ── */
+  label { font-size: 0.85rem; font-weight: 500; color: var(--muted); display: block; margin-bottom: 0.4rem; }
+  select, input[type=text], input[type=number], textarea {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--text);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 90px; }
+
+  .field-group { margin-bottom: 1.2rem; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+
+  /* ── LIKERT ── */
+  .likert-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .likert-item p { font-size: 0.92rem; line-height: 1.5; margin-bottom: 1rem; }
+  .likert-scale {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .likert-scale label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 44px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .likert-scale input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+  /* ── MAP ── */
+  #map-container {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    background: #c8d8c0;
+    cursor: crosshair;
+    user-select: none;
+  }
+  #campus-img {
+    width: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  #campus-placeholder {
+    width: 100%;
+    height: 380px;
+    background: linear-gradient(135deg, #c8d8c0 0%, #a8c0a0 40%, #8aaa80 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.8rem;
+    color: #4a6a40;
+  }
+  #campus-placeholder .map-icon { font-size: 3rem; }
+  #campus-placeholder p { font-size: 0.9rem; font-weight: 500; }
+
+  #markers-layer {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  .marker {
+    position: absolute;
+    width: 28px; height: 28px;
+    border-radius: 50% 50% 50% 0;
+    transform: translate(-50%, -100%) rotate(-45deg);
+    border: 2.5px solid rgba(255,255,255,0.9);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    cursor: pointer;
+    pointer-events: all;
+    transition: transform 0.15s;
+  }
+  .marker:hover { transform: translate(-50%, -105%) rotate(-45deg) scale(1.15); }
+  .marker.fisica   { background: var(--fisica); }
+  .marker.sexual   { background: var(--sexual); }
+  .marker.psicologica { background: var(--psicologica); }
+  .marker.economica  { background: var(--economica); }
+  .marker.segura   { background: var(--segura); }
+
+  .marker-tooltip {
+    position: absolute;
+    background: var(--text);
+    color: #fff;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.78rem;
+    max-width: 220px;
+    line-height: 1.5;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: pre-wrap;
+  }
+  .marker-tooltip.show { opacity: 1; transform: translateY(0); }
+
+  /* ── TYPE SELECTOR ── */
+  .type-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .type-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 99px;
+    border: 2px solid transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .type-btn[data-type=fisica]      { border-color: var(--fisica); }
+  .type-btn[data-type=sexual]      { border-color: var(--sexual); }
+  .type-btn[data-type=psicologica] { border-color: var(--psicologica); }
+  .type-btn[data-type=economica]   { border-color: var(--economica); }
+  .type-btn[data-type=segura]      { border-color: var(--segura); }
+
+  .type-btn.selected[data-type=fisica]      { background: var(--fisica); color: #fff; }
+  .type-btn.selected[data-type=sexual]      { background: var(--sexual); color: #fff; }
+  .type-btn.selected[data-type=psicologica] { background: var(--psicologica); color: #fff; }
+  .type-btn.selected[data-type=economica]   { background: var(--economica); color: #fff; }
+  .type-btn.selected[data-type=segura]      { background: var(--segura); color: #fff; }
+
+  /* ── NARRATIVE MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(42,35,24,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 2rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.25);
+    animation: fadeUp 0.3s ease;
+  }
+  .modal h3 { font-family: 'Fraunces', serif; font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .modal p  { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .modal textarea { margin-bottom: 1rem; }
+  .modal-btns { display: flex; gap: 0.8rem; justify-content: flex-end; }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.8rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 99px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #712e2e; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--border); background: var(--bg); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* ── THANK YOU ── */
+  #section-fin {
+    text-align: center;
+    padding: 4rem 1.5rem;
+  }
+  .fin-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+  }
+  #section-fin h2 { margin-bottom: 0.6rem; }
+  #section-fin p { color: var(--muted); max-width: 480px; margin: 0 auto 2rem; line-height: 1.7; }
+
+  /* ── EXPORT BADGE ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e8f5ee;
+    border: 1px solid #a8d8b8;
+    border-radius: 99px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    color: var(--accent3);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── MARKERS LIST ── */
+  .markers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    max-height: 180px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .marker-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 0.7rem;
+    font-size: 0.82rem;
+  }
+  .marker-entry .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .marker-entry .entry-text { line-height: 1.5; }
+  .marker-entry .entry-type { font-weight: 500; }
+  .marker-entry .entry-narr { color: var(--muted); }
+  .marker-entry .del-btn {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 1rem;
+    flex-shrink: 0;
+    padding: 0 2px;
+  }
+  .marker-entry .del-btn:hover { color: var(--accent); }
+
+  /* instructions hint */
+  .map-hint {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .map-hint::before { content: 'ℹ️'; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-dot">C</div>
+  <div>
+    <h1>Cartografía Social — Campus Universitario</h1>
+    <p>Instrumento de investigación participativa sobre violencias</p>
+  </div>
+  <div class="step-bar">
+    <div class="step-dot" id="dot-0"></div>
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+    <div class="step-dot" id="dot-4"></div>
+  </div>
+</header>
+
+<!-- ══════════════════ SECCIÓN 0: CONSENTIMIENTO ══════════════════ -->
+<div id="section-0" class="section visible">
+  <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+  <h2>Consentimiento informado</h2>
+  <p class="subtitle">Antes de iniciar, lee con atención la siguiente información sobre el estudio.</p>
+
+  <div class="card">
+    <h3>¿De qué trata esta investigación?</h3>
+    <p>Este estudio busca identificar y mapear las formas de violencia que ocurren en los espacios del campus universitario, a partir de las experiencias y percepciones de estudiantes, docentes y personal administrativo. Los resultados serán utilizados exclusivamente con fines académicos y para el diseño de políticas de prevención institucionales.</p>
+  </div>
+
+  <div class="card">
+    <h3>Tu participación implica</h3>
+    <ul class="consent-list">
+      <li>Responder un formulario con datos sociodemográficos básicos (rol, género, rango de edad).</li>
+      <li>Marcar en el mapa del campus los lugares donde has observado o experimentado situaciones de violencia, o que percibes como seguros.</li>
+      <li>Responder preguntas de percepción sobre la seguridad en el campus (escala Likert 1–5).</li>
+      <li>Compartir, si lo deseas, una narrativa libre sobre tu experiencia.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Confidencialidad y derechos</h3>
+    <ul class="consent-list">
+      <li>Tu participación es <strong>voluntaria y anónima</strong>. No se recopilan nombres ni datos de identificación.</li>
+      <li>Puedes abandonar el instrumento en cualquier momento sin consecuencias.</li>
+      <li>Los datos serán almacenados de forma segura y solo el equipo investigador tendrá acceso a ellos.</li>
+      <li>Tienes derecho a solicitar la eliminación de tu respuesta comunicándote con el equipo de investigación.</li>
+    </ul>
+  </div>
+
+  <label class="checkbox-wrap" style="margin-bottom:1.6rem">
+    <input type="checkbox" id="consent-check">
+    He leído y comprendido la información anterior. Acepto participar voluntariamente en este estudio.
+  </label>
+
+  <div class="nav-row" style="justify-content:flex-end">
+    <button class="btn btn-primary" onclick="checkConsent()">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN 1: DATOS SOCIODEMOGRÁFICOS ══════════════════ -->
+<div id="section-1" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+  <h2>Datos sociodemográficos</h2>
+  <p class="subtitle">Esta información nos ayuda a analizar las respuestas por grupos. No permite identificarte.</p>
+
+  <div class="card">
+    <div class="field-row">
+      <div class="field-group">
+        <label for="rol">Rol en la universidad</label>
+        <select id="rol">
+          <option value="">Selecciona...</option>
+          <option>Estudiante de pregrado</option>
+          <option>Estudiante de posgrado</option>
+          <option>Docente</option>
+          <option>Personal administrativo</option>
+          <option>Personal de servicios generales</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="genero">Género</label>
+        <select id="genero">
+          <option value="">Selecciona...</option>
+          <option>Mujer</option>
+          <option>Hombre</option>
+          <option>No binario / género diverso</option>
+          <option>Prefiero no decir</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label for="edad">Rango de edad</label>
+        <select id="edad">
+          <option value="">Selecciona...</option>
+          <option>17–22 años</option>
+          <option>23–28 años</option>
+          <option>29–35 años</option>
+          <option>36–45 años</option>
+          <option>46 años o más</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="tiempo">Tiempo en la institución</label>
+        <select id="tiempo">
+          <option value="">Selecciona...</option>
+          <option>Menos de 1 año</option>
+          <option>1–3 años</option>
+          <option>4–7 años</option>
+          <option>Más de 7 años</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group">
+      <label for="facultad">Facultad o dependencia</label>
+      <input type="text" id="facultad" placeholder="Ej: Facultad de Ciencias Sociales">
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goTo(0)">← Anterior</button>
+    <button class="btn btn-primary" onclick="validateSocio()">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN 2: MAPA / CARTOGRAFÍA ══════════════════ -->
+<div id="section-2" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+  <h2>Cartografía del campus</h2>
+  <p class="subtitle">Selecciona el tipo de situación y haz clic sobre el mapa para marcar el lugar. Puedes agregar varios marcadores. Al hacer clic en un marcador, podrás añadir una narrativa.</p>
+
+  <div class="card" style="padding:1rem 1.4rem">
+    <p style="font-size:0.85rem;font-weight:500;margin-bottom:0.7rem;">1. Selecciona el tipo de situación:</p>
+    <div class="type-selector">
+      <button class="type-btn" data-type="fisica" onclick="selectType('fisica')">🔴 Violencia física</button>
+      <button class="type-btn" data-type="sexual" onclick="selectType('sexual')">🟣 Violencia sexual</button>
+      <button class="type-btn" data-type="psicologica" onclick="selectType('psicologica')">🟠 Violencia psicológica</button>
+      <button class="type-btn" data-type="economica" onclick="selectType('economica')">🔵 Violencia económica</button>
+      <button class="type-btn" data-type="segura" onclick="selectType('segura')">🟢 Zona segura</button>
+    </div>
+    <p class="map-hint" style="margin-bottom:0;">2. Haz clic en el mapa para colocar el marcador</p>
+  </div>
+
+  <!-- Etiqueta de ubicación -->
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:0.6rem;font-size:0.82rem;color:var(--muted);">
+    <span style="font-size:1rem;">📍</span>
+    <span><strong style="color:var(--text);">Universidad de Caldas · Sede La Paz</strong> — La Dorada, Caldas, Colombia</span>
+  </div>
+
+  <!-- Contenedor con dos capas: iframe del mapa + capa de marcadores interactivos -->
+  <div id="map-container" style="position:relative;border-radius:var(--radius);overflow:hidden;border:2px solid var(--border);box-shadow:var(--shadow);">
+
+    <!-- Foto aérea real del campus Universidad de Caldas - Sede La Paz -->
+    <img
+      src="data:image/png;base64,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"
+      id="campus-img"
+      style="width:100%;height:auto;display:block;pointer-events:none;"
+      alt="Vista aérea campus Universidad de Caldas sede La Paz, La Dorada">
+
+    <!-- Capa SVG transparente para capturar clics y mostrar marcadores -->
+    <div id="markers-layer"
+      style="position:absolute;top:0;left:0;width:100%;height:100%;cursor:crosshair;z-index:10;"
+      onclick="handleMapClick(event)">
+    </div>
+
+    <div id="tooltip" class="marker-tooltip"></div>
+  </div>
+
+  <!-- Nota informativa debajo del mapa -->
+  <p style="font-size:0.78rem;color:var(--muted);margin-top:0.5rem;line-height:1.5;">
+    ℹ️ La imagen muestra la vista aérea real del campus Sede La Paz. Haz clic sobre cualquier zona para colocar un marcador según el tipo de situación seleccionado.
+  </p>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--fisica)"></div> Violencia física</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--sexual)"></div> Violencia sexual</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--psicologica)"></div> Violencia psicológica</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--economica)"></div> Violencia económica</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--segura)"></div> Zona segura</div>
+  </div>
+
+  <!-- Lista de marcadores colocados -->
+  <div id="markers-list-wrap" style="display:none;margin-top:1.2rem">
+    <p style="font-size:0.85rem;font-weight:500;margin-bottom:0.3rem;">Marcadores colocados:</p>
+    <div class="markers-list" id="markers-list"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goTo(1)">← Anterior</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN 3: LIKERT ══════════════════ -->
+<div id="section-3" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+  <h2>Percepción de seguridad</h2>
+  <p class="subtitle">Indica tu nivel de acuerdo con cada afirmación. (1 = Totalmente en desacuerdo · 5 = Totalmente de acuerdo)</p>
+
+  <div id="likert-container"></div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goTo(2)">← Anterior</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN 4: NARRATIVA LIBRE ══════════════════ -->
+<div id="section-4" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+  <h2>Narrativa libre</h2>
+  <p class="subtitle">Este espacio es opcional. Puedes compartir con tus propias palabras una experiencia, observación o reflexión sobre la seguridad en el campus.</p>
+
+  <div class="card">
+    <div class="field-group">
+      <label for="narrativa-global">Tu narrativa (opcional)</label>
+      <textarea id="narrativa-global" rows="6" placeholder="Ejemplos de lo que puedes compartir:&#10;&#10;• &quot;En el corredor del bloque de aulas, frecuentemente escucho comentarios no solicitados hacia las estudiantes. Nadie interviene y se siente como algo 'normal'.&quot;&#10;&#10;• &quot;He presenciado cómo en las reuniones académicas se interrumpe constantemente a las mujeres cuando hablan, mientras que a los hombres se les escucha sin interrupciones.&quot;&#10;&#10;• &quot;El parqueadero en horas nocturnas genera mucha inseguridad; está mal iluminado y en varias ocasiones me han seguido hasta allí.&quot;&#10;&#10;Escribe con tus propias palabras. No incluyas nombres propios ni datos que te identifiquen."></textarea>
+    </div>
+    <div class="field-group">
+      <label for="sugerencias">Sugerencias para mejorar la seguridad en el campus (opcional)</label>
+      <textarea id="sugerencias" rows="5" placeholder="Algunas ideas que otros participantes han propuesto:&#10;&#10;• Mejorar la iluminación en corredores, parqueaderos y zonas verdes en horario nocturno.&#10;• Instalar señalización visible sobre rutas de denuncia y protocolos de atención a violencias.&#10;• Crear espacios de escucha seguros atendidos por Bienestar Universitario.&#10;• Realizar talleres de sensibilización sobre violencia de género para docentes y estudiantes.&#10;• Establecer un protocolo claro y accesible para reportar situaciones de acoso o violencia.&#10;&#10;¿Qué cambios propondrías tú?"></textarea>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goTo(3)">← Anterior</button>
+    <button class="btn btn-primary" onclick="submitForm()">Enviar respuesta ✓</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SECCIÓN FIN ══════════════════ -->
+<div id="section-fin" class="section">
+  <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+  <div class="fin-icon">🌱</div>
+  <h2>¡Gracias por participar!</h2>
+  <p>Tu respuesta ha sido registrada. Tu aporte es valioso para construir un campus más seguro y equitativo para toda la comunidad universitaria.</p>
+  <div class="badge">✓ Respuesta guardada localmente</div>
+  <br><br>
+  <button class="btn btn-secondary" onclick="exportData()">⬇ Descargar mis datos (JSON)</button>
+  <br><br>
+  <p style="font-size:0.8rem;color:var(--muted)">Si tienes dudas sobre el estudio, comunícate con el equipo de investigación.</p>
+</div>
+
+<!-- ══════════════════ MODAL NARRATIVA DE MARCADOR ══════════════════ -->
+<div class="modal-overlay" id="narrative-modal">
+  <div class="modal">
+    <h3>Agrega una narrativa al punto</h3>
+    <p>Describe brevemente qué ocurre o ha ocurrido en este lugar. Es opcional y anónimo.</p>
+    <textarea id="modal-narrative" rows="4" placeholder="Describe la situación en este lugar..."></textarea>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">Omitir</button>
+      <button class="btn btn-primary" onclick="saveMarkerNarrative()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const state = {
+  currentStep: 0,
+  totalSteps: 5,
+  consent: false,
+  socio: {},
+  markers: [],
+  likert: {},
+  narrativaGlobal: '',
+  sugerencias: ''
+};
+
+let selectedType = null;
+let pendingMarker = null;
+
+// ── LIKERT QUESTIONS ──
+const likertQuestions = [
+  "Me siento seguro/a caminando por el campus en horario diurno.",
+  "Me siento seguro/a en el campus durante la noche.",
+  "He presenciado situaciones de acoso o violencia en el campus.",
+  "Conozco los mecanismos de denuncia de la universidad.",
+  "Confío en que la institución actúa ante reportes de violencia.",
+  "Los espacios físicos del campus (iluminación, zonas solitarias) favorecen situaciones de riesgo.",
+  "La comunidad universitaria está sensibilizada sobre las violencias de género.",
+  "Me sentiría cómodo/a denunciando una situación de violencia en la universidad."
+];
+
+const likertLabels = ['1\nTotalmente\nen desacuerdo','2','3\nNi acuerdo\nni desacuerdo','4','5\nTotalmente\nde acuerdo'];
+
+// ── INIT ──
+window.onload = () => {
+  buildLikert();
+  updateStepDots();
+};
+
+function buildLikert() {
+  const container = document.getElementById('likert-container');
+  likertQuestions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'likert-item';
+    div.innerHTML = `
+      <p><strong>${i+1}.</strong> ${q}</p>
+      <div class="likert-scale">
+        ${[1,2,3,4,5].map((v,j) => `
+          <label>
+            <input type="radio" name="likert_${i}" value="${v}" onchange="state.likert['q${i}']=${v}">
+            ${likertLabels[j].replace(/\n/g,'<br>')}
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ── NAVIGATION ──
+function goTo(step) {
+  document.getElementById(`section-${state.currentStep}`)?.classList.remove('visible');
+  document.getElementById(`section-${step}`)?.classList.remove('visible');
+  const target = step === 5 ? 'section-fin' : `section-${step}`;
+  document.getElementById(target).classList.add('visible');
+  state.currentStep = step;
+  updateStepDots();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateStepDots() {
+  for (let i = 0; i < 5; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    dot.className = 'step-dot';
+    if (i < state.currentStep) dot.classList.add('done');
+    else if (i === state.currentStep) dot.classList.add('active');
+  }
+}
+
+// ── CONSENT ──
+function checkConsent() {
+  if (!document.getElementById('consent-check').checked) {
+    alert('Por favor, acepta el consentimiento informado para continuar.');
+    return;
+  }
+  state.consent = true;
+  goTo(1);
+}
+
+// ── SOCIO VALIDATION ──
+function validateSocio() {
+  const rol = document.getElementById('rol').value;
+  const genero = document.getElementById('genero').value;
+  const edad = document.getElementById('edad').value;
+  if (!rol || !genero || !edad) {
+    alert('Por favor, completa los campos obligatorios: Rol, Género y Rango de edad.');
+    return;
+  }
+  state.socio = {
+    rol, genero, edad,
+    tiempo: document.getElementById('tiempo').value,
+    facultad: document.getElementById('facultad').value
+  };
+  goTo(2);
+}
+
+// ── MAP ──
+function selectType(type) {
+  selectedType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+}
+
+function handleMapClick(e) {
+  if (!selectedType) {
+    alert('Primero selecciona el tipo de situación (botones de colores arriba del mapa).');
+    return;
+  }
+  const layer = document.getElementById('markers-layer');
+  const rect = layer.getBoundingClientRect();
+  const xPct = ((e.clientX - rect.left) / rect.width * 100).toFixed(2);
+  const yPct = ((e.clientY - rect.top) / rect.height * 100).toFixed(2);
+
+  pendingMarker = { type: selectedType, xPct, yPct, narrative: '' };
+  openModal();
+}
+
+// ── MODAL ──
+function openModal() {
+  document.getElementById('modal-narrative').value = '';
+  document.getElementById('narrative-modal').classList.add('open');
+}
+function closeModal() {
+  if (pendingMarker) finalizeMarker('');
+  document.getElementById('narrative-modal').classList.remove('open');
+}
+function saveMarkerNarrative() {
+  const text = document.getElementById('modal-narrative').value.trim();
+  finalizeMarker(text);
+  document.getElementById('narrative-modal').classList.remove('open');
+}
+
+function finalizeMarker(narrative) {
+  pendingMarker.narrative = narrative;
+  state.markers.push(pendingMarker);
+  renderMarker(pendingMarker, state.markers.length - 1);
+  updateMarkersList();
+  pendingMarker = null;
+}
+
+const typeLabels = {
+  fisica: 'Violencia física',
+  sexual: 'Violencia sexual',
+  psicologica: 'Violencia psicológica',
+  economica: 'Violencia económica',
+  segura: 'Zona segura'
+};
+
+const typeColors = {
+  fisica: 'var(--fisica)', sexual: 'var(--sexual)',
+  psicologica: 'var(--psicologica)', economica: 'var(--economica)', segura: 'var(--segura)'
+};
+
+function renderMarker(m, idx) {
+  const layer = document.getElementById('markers-layer');
+  const el = document.createElement('div');
+  el.className = `marker ${m.type}`;
+  el.style.left = m.xPct + '%';
+  el.style.top = m.yPct + '%';
+  el.style.position = 'absolute';
+  el.dataset.idx = idx;
+  el.addEventListener('mouseenter', (e) => showTooltip(e, m));
+  el.addEventListener('mouseleave', hideTooltip);
+  layer.appendChild(el);
+}
+
+function showTooltip(e, m) {
+  const tooltip = document.getElementById('tooltip');
+  tooltip.textContent = `${typeLabels[m.type]}${m.narrative ? '\n"' + m.narrative + '"' : ''}`;
+  tooltip.style.left = (parseFloat(m.xPct) + 3) + '%';
+  tooltip.style.top = (parseFloat(m.yPct) - 10) + '%';
+  tooltip.classList.add('show');
+}
+function hideTooltip() {
+  document.getElementById('tooltip').classList.remove('show');
+}
+
+function updateMarkersList() {
+  const wrap = document.getElementById('markers-list-wrap');
+  const list = document.getElementById('markers-list');
+  wrap.style.display = 'block';
+  list.innerHTML = state.markers.map((m, i) => `
+    <div class="marker-entry">
+      <div class="dot" style="background:${typeColors[m.type]}"></div>
+      <div class="entry-text">
+        <div class="entry-type">${typeLabels[m.type]}</div>
+        ${m.narrative ? `<div class="entry-narr">"${m.narrative}"</div>` : ''}
+      </div>
+      <button class="del-btn" onclick="deleteMarker(${i})" title="Eliminar">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteMarker(idx) {
+  state.markers.splice(idx, 1);
+  const layer = document.getElementById('markers-layer');
+  // Remove all marker divs but keep the tooltip
+  layer.querySelectorAll('.marker').forEach(el => el.remove());
+  state.markers.forEach((m, i) => renderMarker(m, i));
+  updateMarkersList();
+}
+
+// ── SUBMIT ──
+function submitForm() {
+  state.narrativaGlobal = document.getElementById('narrativa-global').value;
+  state.sugerencias = document.getElementById('sugerencias').value;
+  state.timestamp = new Date().toISOString();
+  // Save to localStorage as backup
+  const key = 'cartografia_' + Date.now();
+  try { localStorage.setItem(key, JSON.stringify(state)); } catch(e) {}
+  goTo(5);
+}
+
+// ── EXPORT ──
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `cartografia_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
